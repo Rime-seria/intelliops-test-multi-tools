@@ -1,0 +1,31 @@
+name: PHP tools in one step
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/php/**'
+      - '.github/workflows/php-tools.yml'
+
+jobs:
+  native-console-output:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/php
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+      - run: composer install --no-interaction
+      - name: Run PHPStan and PHPUnit
+        run: |
+          result=0
+          vendor/bin/phpstan analyse || result=1
+          vendor/bin/phpunit || result=1
+          exit "$result"

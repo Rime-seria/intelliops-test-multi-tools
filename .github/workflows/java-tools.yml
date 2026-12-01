@@ -1,0 +1,31 @@
+name: Maven compile and JUnit in one step
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/java/**'
+      - '.github/workflows/java-tools.yml'
+
+jobs:
+  native-console-output:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/java
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: apps/java/pom.xml
+      - name: Compile with Maven and run JUnit tests
+        run: |
+          result=0
+          mvn --batch-mode compile || result=1
+          mvn --batch-mode test || result=1
+          exit "$result"

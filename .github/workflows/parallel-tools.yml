@@ -1,0 +1,35 @@
+name: Parallel tools in one step
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/javascript/**'
+      - '.github/workflows/parallel-tools.yml'
+
+jobs:
+  native-console-output:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/javascript
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: apps/javascript/package-lock.json
+      - run: npm ci
+      - name: Run ESLint and Vitest in parallel
+        run: |
+          npm run lint &
+          lint_pid=$!
+          npm run test:vitest &
+          test_pid=$!
+          result=0
+          wait "$lint_pid" || result=1
+          wait "$test_pid" || result=1
+          exit "$result"

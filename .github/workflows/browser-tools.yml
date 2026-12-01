@@ -1,0 +1,36 @@
+name: Browser tools in one step
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/browser/**'
+      - '.github/workflows/browser-tools.yml'
+
+jobs:
+  native-console-output:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/browser
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/browser/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run Cypress and Playwright
+        run: |
+          npm start &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          npx wait-on http://127.0.0.1:4173
+          result=0
+          npm run test:cypress || result=1
+          npm run test:playwright || result=1
+          exit "$result"

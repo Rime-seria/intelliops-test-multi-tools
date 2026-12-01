@@ -1,0 +1,26 @@
+name: Docker Build and Trivy in one step
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/docker/**'
+      - '.github/workflows/docker-trivy.yml'
+
+jobs:
+  native-console-output:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/setup-trivy@e07451d2e059ed86c2870430ea286b3a9e0bf241
+        with:
+          version: v0.68.2
+          cache: true
+      - name: Run Docker Build and Trivy
+        run: |
+          result=0
+          docker build -t multi-tools-vulnerable:ci apps/docker || result=1
+          trivy image --exit-code 1 --severity HIGH,CRITICAL multi-tools-vulnerable:ci || result=1
+          exit "$result"

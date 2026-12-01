@@ -1,0 +1,29 @@
+name: Install test and build in one step
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/javascript/**'
+      - '.github/workflows/install-test-build.yml'
+
+jobs:
+  native-console-output:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/javascript
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies, test and build
+        run: |
+          result=0
+          npm ci || result=1
+          npm run test:jest || result=1
+          npm run build || result=1
+          exit "$result"

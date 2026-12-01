@@ -1,0 +1,33 @@
+name: JavaScript tools in one step
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/javascript/**'
+      - '.github/workflows/javascript-tools.yml'
+
+jobs:
+  native-console-output:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/javascript
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: apps/javascript/package-lock.json
+      - run: npm ci
+      - name: Run ESLint, Jest, Vitest and Vite
+        run: |
+          result=0
+          npm run lint || result=1
+          npm run test:jest || result=1
+          npm run test:vitest || result=1
+          npm run build || result=1
+          exit "$result"
