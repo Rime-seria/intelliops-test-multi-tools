@@ -74,6 +74,25 @@ pipeline {
             set +x
             IMAGE_TAG="${DOCKERHUB_IMAGE}:jenkins-${BUILD_NUMBER}"
             printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+            AUTH_RESPONSE="$(jq --null-input --compact-output \
+              --arg username "$DOCKERHUB_USERNAME" \
+              --arg password "$DOCKERHUB_TOKEN" \
+              '{username: $username, password: $password}' | \
+              curl --fail --silent --show-error \
+                --header 'Content-Type: application/json' \
+                --data-binary @- \
+                https://hub.docker.com/v2/users/login)"
+            HUB_TOKEN="$(jq --raw-output '.token' <<EOF
+$AUTH_RESPONSE
+EOF
+)"
+            REPOSITORY="$(curl --fail --silent --show-error \
+              --header "Authorization: JWT $HUB_TOKEN" \
+              "https://hub.docker.com/v2/repositories/$DOCKERHUB_IMAGE/")"
+            test "$(jq --raw-output '.is_private' <<EOF
+$REPOSITORY
+EOF
+)" = 'true'
             docker build --tag "$IMAGE_TAG" .
             docker push "$IMAGE_TAG"
             docker pull "$IMAGE_TAG"
