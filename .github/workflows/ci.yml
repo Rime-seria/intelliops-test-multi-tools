@@ -144,8 +144,8 @@ jobs:
           IMAGE_TAG: gh-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           image_ref="$DOCKERHUB_IMAGE:$IMAGE_TAG"
-          docker buildx build --push --tag "$image_ref" . \
-            --metadata-file "${RUNNER_TEMP}/build-metadata.json"
+          docker buildx build --push --tag "$image_ref" \
+            --metadata-file "${RUNNER_TEMP}/build-metadata.json" .
           digest="$(jq --raw-output '."containerimage.digest"' "${RUNNER_TEMP}/build-metadata.json")"
           test -n "$digest"
           printf 'ref=%s@%s\n' "$DOCKERHUB_IMAGE" "$digest" >> "$GITHUB_OUTPUT"

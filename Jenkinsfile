@@ -20,7 +20,6 @@ pipeline {
     }
 
     stage('Independent Validation') {
-      failFast false
       parallel {
         stage('Lint and Static Analysis') {
           steps {
