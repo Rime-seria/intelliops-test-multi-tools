@@ -8,7 +8,7 @@ module.exports = {
     sourceType: 'module',
   },
   env: {
-    browser: true,
+    node: true,
     es2022: true,
   },
 };

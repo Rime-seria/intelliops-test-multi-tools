@@ -1,0 +1,17 @@
+.git
+.github
+.gitlab-ci.yml
+Jenkinsfile
+**/node_modules
+**/dist
+**/coverage
+**/.env*
+**/*secret*
+**/*token*
+apps/browser
+apps/docker
+apps/java
+apps/php
+apps/python
+apps/javascript/tests
+README.md

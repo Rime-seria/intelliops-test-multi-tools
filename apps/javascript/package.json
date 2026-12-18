@@ -1,23 +1,25 @@
 {
-  "name": "pricing-dashboard",
+  "name": "intelliops-order-service",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "lint": "eslint \"src/**/*.ts\"",
-    "test:jest": "jest --runInBand",
+    "lint": "eslint \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "test": "vitest run",
+    "test:cart": "vitest run tests/cart.test.ts",
+    "test:stock": "vitest run tests/stock.test.ts",
+    "test:integration": "vitest run tests/api.integration.test.ts",
+    "test:jest": "vitest run tests/cart.test.ts",
     "test:vitest": "vitest run",
-    "build": "vite build"
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js"
   },
   "devDependencies": {
-    "@types/jest": "29.5.14",
+    "@types/node": "24.13.3",
     "@typescript-eslint/eslint-plugin": "7.18.0",
     "@typescript-eslint/parser": "7.18.0",
     "eslint": "8.57.1",
-    "jest": "29.7.0",
-    "jest-environment-jsdom": "29.7.0",
-    "ts-jest": "29.2.5",
     "typescript": "5.6.3",
-    "vite": "5.4.11",
     "vitest": "2.1.5"
   }
 }
