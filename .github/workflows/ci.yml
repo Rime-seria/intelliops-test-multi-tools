@@ -108,7 +108,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     env:
-      DOCKERHUB_IMAGE: ${{ secrets.DOCKERHUB_IMAGE }}
+      DOCKERHUB_IMAGE: ${{ vars.DOCKERHUB_IMAGE }}
     outputs:
       image-ref: ${{ steps.image.outputs.ref }}
       digest: ${{ steps.image.outputs.digest }}
