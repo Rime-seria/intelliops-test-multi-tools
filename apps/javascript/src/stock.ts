@@ -28,7 +28,7 @@ export class Inventory {
       if (!line.sku.trim() || !Number.isInteger(line.quantity) || line.quantity <= 0) {
         throw new ValidationError('Stock reservations require a SKU and positive quantity');
       }
-      requestedBySku.set(line.sku, (requestedBySku.get(line.sku) ?? 0) + line.quantity);
+      requestedBySku.set(line.sku, line.quantity);
     }
 
     for (const [sku, requested] of requestedBySku) {
