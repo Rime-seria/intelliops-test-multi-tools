@@ -19,5 +19,5 @@ class Inventory:
         return [
             product.sku
             for product in self.products
-            if product.quantity < threshold
+            if product.quantity <= threshold
         ]
