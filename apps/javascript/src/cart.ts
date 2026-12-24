@@ -45,6 +45,8 @@ export function calculateCart(lines: CartLine[], discount?: Discount): CartTotal
   }
 
   const discountCents = discount
+    ? Math.round((subtotalCents * discount.basisPoints) / 10_000)
+    : 0;
     ? Math.floor((subtotalCents * discount.basisPoints) / 10_000)
     : 0;
 
